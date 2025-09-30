@@ -1,0 +1,220 @@
+-- ⚡ Script Fix Lag + FPS/Ping GUI + Fix Lag Button + Credit Gradient
+-- LocalScript - StarterPlayerScripts
+
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Settings = settings()
+
+-- =====================
+-- ⚡ Fix Lag cơ bản
+-- =====================
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 1e10
+Lighting.Brightness = 1
+
+for _, v in pairs(Workspace:GetDescendants()) do
+	if v:IsA("ParticleEmitter") or v:IsA("Trail") then
+		v.Enabled = false
+	elseif v:IsA("Explosion") then
+		v.Visible = false
+	elseif v:IsA("Fire") or v:IsA("Smoke") then
+		v.Enabled = false
+	end
+end
+
+pcall(function() sethiddenproperty(Workspace.Terrain, "Decoration", false) end)
+Workspace.Terrain.WaterWaveSize = 0
+Workspace.Terrain.WaterWaveSpeed = 0
+Workspace.Terrain.WaterReflectance = 0
+Workspace.Terrain.WaterTransparency = 0.8
+
+Settings.Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+pcall(function()
+	Settings.Network.IncomingReplicationLag = 0
+	Settings.Network.ExperimentalPhysicsEnabled = false
+end)
+
+pcall(function()
+	Workspace.StreamingEnabled = false
+end)
+
+print("✅ Fix Lag cơ bản đã bật")
+
+-- =====================
+-- 📊 GUI FPS + Ping + Fix Lag Button + Credit
+-- =====================
+local player = Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "LagFixStats"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 170, 0, 150)
+frame.Position = UDim2.new(0, 10, 0, 10)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BackgroundTransparency = 0.2
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local corner = Instance.new("UICorner", frame)
+corner.CornerRadius = UDim.new(0, 12)
+
+-- FPS label
+local fpsLabel = Instance.new("TextLabel")
+fpsLabel.Size = UDim2.new(1, -20, 0, 25)
+fpsLabel.Position = UDim2.new(0, 10, 0, 8)
+fpsLabel.BackgroundTransparency = 1
+fpsLabel.Text = "FPS: ..."
+fpsLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+fpsLabel.TextStrokeTransparency = 0.3
+fpsLabel.Font = Enum.Font.SourceSansBold
+fpsLabel.TextSize = 20
+fpsLabel.Parent = frame
+
+-- Ping label
+local pingLabel = fpsLabel:Clone()
+pingLabel.Position = UDim2.new(0, 10, 0, 38)
+pingLabel.Text = "Ping: ..."
+pingLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+pingLabel.Parent = frame
+
+-- Nút Fix Lag
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0, 30)
+button.Position = UDim2.new(0.1, 0, 0, 75)
+button.Text = "Fix Lag"
+button.Font = Enum.Font.SourceSansBold
+button.TextSize = 16
+button.TextColor3 = Color3.fromRGB(255,255,255)
+button.BackgroundColor3 = Color3.fromRGB(50,150,255)
+button.BorderSizePixel = 0
+button.Parent = frame
+
+local btnCorner = Instance.new("UICorner", button)
+btnCorner.CornerRadius = UDim.new(0,8)
+
+-- Credit label (gradient) đặt dưới nút Fix Lag
+local creditLabel = Instance.new("TextLabel")
+creditLabel.Size = UDim2.new(1, -20, 0, 20)
+creditLabel.Position = UDim2.new(0, 10, 0, 115)
+creditLabel.BackgroundTransparency = 1
+creditLabel.Text = "by cat wljz"
+creditLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+creditLabel.TextStrokeTransparency = 0.5
+creditLabel.Font = Enum.Font.SourceSansBold
+creditLabel.TextSize = 14
+creditLabel.Parent = frame
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,255,0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0,170,255))
+}
+gradient.Parent = creditLabel
+
+task.spawn(function()
+	while true do
+		for i = 0, 360, 2 do
+			gradient.Rotation = i
+			task.wait(0.05)
+		end
+	end
+end)
+
+-- Khi bấm nút Fix Lag
+button.MouseButton1Click:Connect(function()
+	button.Text = "Success!"
+	button.BackgroundColor3 = Color3.fromRGB(0,200,0)
+
+	_G.Ignore = {}  
+	_G.Settings = {  
+		Players = {["Ignore Me"]=true,["Ignore Others"]=true,["Ignore Tools"]=true},  
+		Meshes = {NoMesh=false,NoTexture=false,Destroy=false},  
+		Images = {Invisible=true,Destroy=false},  
+		Explosions = {Smaller=true,Invisible=false,Destroy=false},  
+		Particles = {Invisible=true,Destroy=false},  
+		TextLabels = {LowerQuality=true,Invisible=false,Destroy=false},  
+		MeshParts = {LowerQuality=true,Invisible=false,NoTexture=false,NoMesh=false,Destroy=false},  
+		Other = {  
+			["FPS Cap"]=360,  
+			["No Camera Effects"]=true,  
+			["No Clothes"]=true,  
+			["Low Water Graphics"]=true,  
+			["No Shadows"]=true,  
+			["Low Rendering"]=true,  
+			["Low Quality Parts"]=true,  
+			["Low Quality Models"]=true,  
+			["Reset Materials"]=true  
+		}  
+	}  
+
+	pcall(function()  
+		  
+	end)  
+
+	-- Xóa badge/notification cũ
+	for _, g in pairs(game.CoreGui:GetChildren()) do  
+		if g:IsA("ScreenGui") and (g.Name:match("Badge") or g.Name:match("Notification")) then  
+			g:Destroy()  
+		end  
+	end  
+
+	-- Xóa notification mới khi xuất hiện
+	game.CoreGui.ChildAdded:Connect(function(child)  
+		if child:IsA("ScreenGui") and (child.Name:match("Badge") or child.Name:match("Notification")) then  
+			child:Destroy()  
+		end  
+	end)  
+
+	-- Reset lại nút sau 3s
+	delay(3,function()  
+		button.Text = "Fix Lag"  
+		button.BackgroundColor3 = Color3.fromRGB(50,150,255)  
+	end)
+end)
+
+-- =====================
+-- 🔄 Update FPS + Ping
+-- =====================
+local lastUpdate = 0
+RunService.RenderStepped:Connect(function(dt)
+	-- FPS
+	local fps = math.floor(1 / math.max(dt, 0.0001))
+	fpsLabel.Text = "FPS: " .. fps
+
+	if fps >= 60 then
+		fpsLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+	elseif fps >= 30 then
+		fpsLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+	else
+		fpsLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+	end
+
+	-- Ping
+	if tick() - lastUpdate > 0.5 then
+		local netStats = Stats.Network.ServerStatsItem and Stats.Network.ServerStatsItem["Data Ping"]
+		local ping = netStats and math.floor(netStats:GetValue())
+		if ping then
+			pingLabel.Text = "Ping: " .. ping .. " ms"
+			if ping < 100 then
+				pingLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+			elseif ping < 200 then
+				pingLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+			else
+				pingLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+			end
+		else
+			pingLabel.Text = "Ping: N/A"
+			pingLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+		end
+		lastUpdate = tick()
+	end
+end)
